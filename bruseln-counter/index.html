@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bruseln Zähler</title>
+<style>
+  :root {
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #111;
+    color: #fff;
+    user-select: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  .board {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+  }
+  .side.left {
+    background: #7a1f2b;
+  }
+  .side.left:active, .side.left.flash {
+    background: #a52a3a;
+  }
+  .side.right {
+    background: #1f4f7a;
+  }
+  .side.right:active, .side.right.flash {
+    background: #2a6ea5;
+  }
+  .label {
+    font-size: 1.3rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 0.5rem;
+  }
+  .count {
+    font-size: min(28vw, 12rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .divider {
+    width: 2px;
+    background: #000;
+  }
+  .footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 0.75rem env(safe-area-inset-right) calc(0.75rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    background: #000;
+  }
+  .reset-btn {
+    background: #333;
+    color: #ddd;
+    border: none;
+    border-radius: 999px;
+    padding: 0.6rem 1.6rem;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .reset-btn:active {
+    background: #444;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 10;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+  .dialog {
+    background: #222;
+    border-radius: 16px;
+    padding: 1.5rem;
+    max-width: 22rem;
+    width: 100%;
+    text-align: center;
+  }
+  .dialog p {
+    margin: 0 0 1.25rem;
+    font-size: 1.1rem;
+  }
+  .dialog-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .dialog-actions button {
+    flex: 1;
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    background: #444;
+    color: #fff;
+  }
+  .btn-confirm {
+    background: #c0392b;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="board">
+    <button class="side left" id="btn-left" type="button">
+      <span class="label">Links</span>
+      <span class="count" id="count-left">0</span>
+    </button>
+    <div class="divider"></div>
+    <button class="side right" id="btn-right" type="button">
+      <span class="label">Rechts</span>
+      <span class="count" id="count-right">0</span>
+    </button>
+  </div>
+  <div class="footer">
+    <button class="reset-btn" id="btn-reset" type="button">Zurücksetzen</button>
+  </div>
+
+  <div class="overlay hidden" id="overlay">
+    <div class="dialog">
+      <p>Beide Zähler wirklich auf 0 zurücksetzen?</p>
+      <div class="dialog-actions">
+        <button class="btn-cancel" id="btn-cancel">Abbrechen</button>
+        <button class="btn-confirm" id="btn-confirm">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = "bruseln-counter";
+  const countLeftEl = document.getElementById("count-left");
+  const countRightEl = document.getElementById("count-right");
+  const overlay = document.getElementById("overlay");
+
+  let state = { left: 0, right: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved.left === "number" && typeof saved.right === "number") {
+      state = saved;
+    }
+  } catch (e) {}
+
+  function render() {
+    countLeftEl.textContent = state.left;
+    countRightEl.textContent = state.right;
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function increment(side) {
+    state[side]++;
+    save();
+    render();
+  }
+
+  document.getElementById("btn-left").addEventListener("click", () => increment("left"));
+  document.getElementById("btn-right").addEventListener("click", () => increment("right"));
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    overlay.classList.remove("hidden");
+  });
+  document.getElementById("btn-cancel").addEventListener("click", () => {
+    overlay.classList.add("hidden");
+  });
+  document.getElementById("btn-confirm").addEventListener("click", () => {
+    state = { left: 0, right: 0 };
+    save();
+    render();
+    overlay.classList.add("hidden");
+  });
+
+  render();
+</script>
+</body>
+</html>
